@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>keyturn // Carried Lock Phone</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --card: #151922;
+      --border: #2a3142;
+      --text: #eef2ff;
+      --muted: #8b95ab;
+      --accent: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg); color: var(--text);
+      display: flex; justify-content: center;
+    }
+    main { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 0.9rem; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+    h1 { font-size: 0.98rem; margin: 0; letter-spacing: 0.04em; }
+    .nav-group { display: flex; gap: 0.35rem; }
+    .nav { font-size: 0.74rem; color: var(--muted); text-decoration: none; border: 1px solid var(--border); padding: 0.28rem 0.52rem; border-radius: 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+    .phase { font-size: 0.82rem; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--border); background: #10131a; }
+    .phase.ok { border-color: #166534; color: #86efac; }
+    .phase.warn { border-color: #92400e; color: #fcd34d; }
+    .phase.bad { border-color: #991b1b; color: #fca5a5; }
+    label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.35rem; text-transform: uppercase; }
+    input {
+      width: 100%; padding: 0.68rem 0.8rem; border-radius: 8px;
+      border: 1px solid var(--border); background: #0a0c10; color: var(--text);
+      font-family: inherit; font-size: 1rem; text-transform: uppercase;
+    }
+    button.primary {
+      width: 100%; padding: 0.85rem; border: none; border-radius: 8px;
+      background: var(--accent); color: #111; font-family: inherit; font-weight: 700;
+      font-size: 0.95rem; cursor: pointer; margin-top: 0.75rem;
+    }
+    button.secondary {
+      padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 6px;
+      background: #1e2433; color: var(--text); font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    }
+    .phone-box {
+      text-align: center; padding: 1rem; border-radius: 8px;
+      background: #07090d; border: 1px solid #334155;
+    }
+    .otp-qr {
+      display: inline-flex; justify-content: center; align-items: center;
+      background: #ffffff; padding: 8px; border-radius: 8px; margin-bottom: 0.75rem;
+      min-width: 140px; min-height: 140px;
+    }
+    .otp-qr svg { display: block; }
+    .phone-digits {
+      font-size: 1.85rem; font-weight: 800; letter-spacing: 0.06em;
+      color: var(--green); text-shadow: 0 0 14px rgba(34,197,94,0.35);
+    }
+    .bar-wrap { height: 5px; background: #1e2433; border-radius: 99px; overflow: hidden; margin-top: 0.7rem; }
+    .bar-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.25s linear; }
+    .qr-wrap { text-align: center; margin-top: 0.75rem; }
+    .qr-wrap img { background: #fff; border-radius: 8px; padding: 6px; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.45rem; line-height: 1.4; word-break: break-all; }
+    .hidden { display: none; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>KEYTURN // SWITCHBOARD</h1>
+      <div class="nav-group">
+        <a class="nav" href="/booth/term-1">Webcam Booth</a>
+        <a class="nav" href="/sim">4-Booth Sim</a>
+      </div>
+    </header>
+
+    <div id="phaseBanner" class="phase">Connecting to switchboard...</div>
+
+    <section id="createCard" class="card">
+      <label for="actorInput">Your Initials (Optional)</label>
+      <input id="actorInput" maxlength="12" placeholder="AAA">
+      <button id="createBtn" class="primary" type="button">Create Carried Lock</button>
+      <div id="errBox" class="hint" style="color:#fca5a5"></div>
+    </section>
+
+    <section id="ticketCard" class="card hidden">
+      <div class="row" style="margin-bottom:0.5rem">
+        <label style="margin:0">Show QR at Booth Camera or Dial</label>
+        <button id="resetTicketBtn" class="secondary" type="button">New Lock</button>
+      </div>
+      <div class="phone-box">
+        <div id="otpQr" class="otp-qr"></div>
+        <div id="phoneDigits" class="phone-digits">(---) -------</div>
+        <div class="bar-wrap"><div id="tickBar" class="bar-fill"></div></div>
+        <div id="ticketMeta" class="hint"></div>
+      </div>
+      <div id="callStatus" class="hint"></div>
+
+      <div id="inviteBox" class="qr-wrap hidden">
+        <label>Partner Scans Your Phone to Join Lock</label>
+        <img id="inviteQR" width="180" height="180" alt="Partner Invite QR">
+        <div class="hint">Or open link in a 2nd tab: <a id="inviteLink" href="#" style="color:#60a5fa"></a></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/vendor/qrcode.js"></script>
+  <script>
+    const STORAGE_KEY = 'yc_switchboard_ticket_v1';
+    const phaseBanner = document.getElementById('phaseBanner');
+    const createCard = document.getElementById('createCard');
+    const ticketCard = document.getElementById('ticketCard');
+    const actorInput = document.getElementById('actorInput');
+    const createBtn = document.getElementById('createBtn');
+    const resetTicketBtn = document.getElementById('resetTicketBtn');
+    const errBox = document.getElementById('errBox');
+    const otpQr = document.getElementById('otpQr');
+    const phoneDigits = document.getElementById('phoneDigits');
+    const tickBar = document.getElementById('tickBar');
+    const ticketMeta = document.getElementById('ticketMeta');
+    const callStatus = document.getElementById('callStatus');
+    const inviteBox = document.getElementById('inviteBox');
+    const inviteQR = document.getElementById('inviteQR');
+    const inviteLink = document.getElementById('inviteLink');
+
+    let ticket = null;
+    let tickTimer = null;
+    let lastQrRaw = '';
+
+    function base32ToBytes(b32) {
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let bits = 0, value = 0;
+      const out = [];
+      for (const ch of b32.replace(/=+$/, '').toUpperCase()) {
+        const idx = alpha.indexOf(ch);
+        if (idx === -1) continue;
+        value = (value << 5) | idx;
+        bits += 5;
+        if (bits >= 8) {
+          out.push((value >>> (bits - 8)) & 0xff);
+          bits -= 8;
+        }
+      }
+      return new Uint8Array(out);
+    }
+
+    async function computeTOTP(seedB32, step) {
+      const keyBytes = base32ToBytes(seedB32);
+      const msg = new Uint8Array(8);
+      let s = BigInt(step);
+      for (let i = 7; i >= 0; i--) {
+        msg[i] = Number(s & 0xffn);
+        s >>= 8n;
+      }
+      const key = await crypto.subtle.importKey(
+        'raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+      );
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, msg));
+      const off = sig[sig.length - 1] & 0x0f;
+      const bin = ((sig[off] & 0x7f) << 24) | (sig[off+1] << 16) | (sig[off+2] << 8) | sig[off+3];
+      return String(bin % 1000000).padStart(6, '0');
+    }
+
+    async function refreshRotatingNumber() {
+      if (!ticket) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const stepSec = ticket.step_seconds || 30;
+      const step = Math.floor(nowSec / stepSec);
+      const rem = stepSec - (nowSec % stepSec);
+      tickBar.style.width = ((rem / stepSec) * 100) + '%';
+
+      const idx = step - ticket.start_step;
+      if (idx < 0 || idx >= (ticket.prefix_schedule || []).length) {
+        phoneDigits.textContent = 'EXPIRED';
+        otpQr.innerHTML = '';
+        lastQrRaw = '';
+        return;
+      }
+      const prefix = String(ticket.prefix_schedule[idx]).padStart(4, '0');
+      const totp = await computeTOTP(ticket.totp_seed_b32, step);
+      const raw = prefix + totp;
+      phoneDigits.textContent = `(${raw.slice(0,3)}) ${raw.slice(3,6)}-${raw.slice(6,10)}`;
+      ticketMeta.textContent = `Lock ${ticket.lock_id} · Role ${ticket.role} · Rotates in ${rem}s`;
+
+      if (raw !== lastQrRaw && typeof window.qrcode === 'function') {
+        lastQrRaw = raw;
+        const qr = window.qrcode(0, 'M');
+        qr.addData(raw);
+        qr.make();
+        otpQr.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 2 });
+      }
+    }
+
+    function showTicket(t) {
+      ticket = t;
+      lastQrRaw = '';
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(t));
+      createCard.classList.add('hidden');
+      ticketCard.classList.remove('hidden');
+
+      if (t.join_token) {
+        const joinPath = '/join/' + t.join_token;
+        inviteQR.src = '/api/qr-join.png?token=' + encodeURIComponent(t.join_token);
+        inviteLink.href = joinPath;
+        inviteLink.textContent = location.origin + joinPath;
+        inviteBox.classList.remove('hidden');
+      } else {
+        inviteBox.classList.add('hidden');
+      }
+
+      if (tickTimer) clearInterval(tickTimer);
+      refreshRotatingNumber();
+      tickTimer = setInterval(refreshRotatingNumber, 500);
+      renderState(t.state);
+    }
+
+    createBtn.addEventListener('click', async () => {
+      errBox.textContent = '';
+      createBtn.disabled = true;
+      try {
+        const res = await fetch('/api/locks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ actor: actorInput.value })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Failed to create lock';
+          return;
+        }
+        showTicket(data);
+      } catch (e) {
+        errBox.textContent = 'Network error: ' + e.message;
+      } finally {
+        createBtn.disabled = false;
+      }
+    });
+
+    resetTicketBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      ticket = null;
+      lastQrRaw = '';
+      if (tickTimer) clearInterval(tickTimer);
+      ticketCard.classList.add('hidden');
+      createCard.classList.remove('hidden');
+      if (location.pathname.startsWith('/join/')) {
+        history.replaceState({}, '', '/');
+      }
+    });
+
+    function renderState(st) {
+      if (!st) return;
+      phaseBanner.className = 'phase';
+      if (!st.chain_valid || st.phase === 'TAMPERED') {
+        phaseBanner.classList.add('bad');
+        phaseBanner.textContent = 'TAMPER DETECTED — Switchboard halted';
+      } else if (st.phase === 'CONNECTED') {
+        phaseBanner.classList.add('ok');
+        const c = (st.active_calls || [])[0];
+        phaseBanner.textContent = c
+          ? `CONNECTED: ${c.terminals.join(' ↔ ')} (${c.lock_id})`
+          : 'CONNECTED';
+      } else if (st.phase === 'RINGING') {
+        phaseBanner.classList.add('warn');
+        const p = (st.pending_dials || [])[0];
+        phaseBanner.textContent = p
+          ? `RINGING on ${p.terminal_id} (${p.lock_id}) — Partner flash QR at another booth!`
+          : 'RINGING';
+      } else if (st.phase === 'READY') {
+        phaseBanner.classList.add('ok');
+        phaseBanner.textContent = `READY — ${st.active_locks} carried lock(s) · Block #${st.block_count}`;
+      } else {
+        phaseBanner.textContent = `IDLE — Block count: ${st.block_count}`;
+      }
+
+      if (ticket) {
+        const activeCall = (st.active_calls || []).find(c => c.lock_id === ticket.lock_id);
+        const ringing = (st.pending_dials || []).find(d => d.lock_id === ticket.lock_id);
+        if (activeCall) {
+          callStatus.style.color = '#86efac';
+          callStatus.textContent = `PORTAL OPEN! ${activeCall.terminals.join(' ↔ ')} (Room ${activeCall.room_id})`;
+        } else if (ringing) {
+          callStatus.style.color = '#fcd34d';
+          callStatus.textContent = `${ringing.terminal_id} is ringing — partner must scan or dial at another booth!`;
+        } else {
+          callStatus.style.color = '#8b95ab';
+          callStatus.textContent = 'Flash this QR at any booth camera (or dial the 10 digits + #).';
+        }
+      }
+    }
+
+    async function boot() {
+      const m = location.pathname.match(/^\/join\/([A-Za-z0-9]+)$/);
+      if (m) {
+        try {
+          const res = await fetch('/api/locks/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: m[1], actor: 'GUEST' })
+          });
+          const data = await res.json();
+          if (res.ok) {
+            showTicket(data);
+            return;
+          }
+          errBox.textContent = data.error || 'Could not claim invite';
+        } catch (e) {
+          errBox.textContent = 'Claim error: ' + e.message;
+        }
+      } else {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && saved.totp_seed_b32) {
+            showTicket(saved);
+          }
+        } catch {}
+      }
+      fetch('/api/status').then(r => r.json()).then(d => renderState(d.state)).catch(() => {});
+    }
+
+    boot();
+    const es = new EventSource('/api/events');
+    es.onmessage = (ev) => {
+      try { renderState(JSON.parse(ev.data)); } catch {}
+    };
+  </script>
+</body>
+</html>

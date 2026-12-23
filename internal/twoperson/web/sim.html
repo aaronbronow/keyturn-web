@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>keyturn // 4-Booth Switchboard Simulator</title>
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --panel: #141821;
+      --border: #283042;
+      --text: #eef2ff;
+      --muted: #8b95ab;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg); color: var(--text);
+    }
+    header { display: flex; justify-content: space-between; align-items: center; max-width: 1300px; margin: 0 auto 1rem; gap: 0.5rem; flex-wrap: wrap; }
+    h1 { font-size: 1.05rem; margin: 0; }
+    .pill { font-size: 0.78rem; padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }
+    .layout { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .terminals { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    @media (max-width: 620px) { .terminals { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem; }
+    .term-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.82rem; }
+    .led-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .led-dot.green { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .led-dot.red { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .seg7 {
+      background: #05070a; border: 2px solid #222938; border-radius: 8px;
+      padding: 0.65rem 0.5rem; text-align: center;
+      font-size: 1.45rem; font-weight: 800; letter-spacing: 0.1em; min-height: 3.1rem;
+      color: #ff4d4d; text-shadow: 0 0 10px rgba(255,77,77,0.5);
+    }
+    .seg7.green { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.45); }
+    .seg7.amber { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.45); }
+    .term-msg { font-size: 0.72rem; color: var(--muted); min-height: 1rem; margin: 0.4rem 0 0.6rem; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.38rem; }
+    .key {
+      padding: 0.55rem; border-radius: 7px; border: 1px solid var(--border);
+      background: #1b2130; color: var(--text); font-family: inherit;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .key:active { transform: translateY(1px); background: #262f44; }
+    .key.fn { background: #241b1b; color: #fca5a5; }
+    .key.ok { background: #16291e; color: #86efac; }
+    .qr-row { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 0.8rem; }
+    .qr-row img { border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+    .controls { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0.6rem 0; }
+    .btn {
+      padding: 0.42rem 0.7rem; border-radius: 6px; border: 1px solid var(--border);
+      background: #1e2433; color: var(--text); font-family: inherit; font-size: 0.78rem; cursor: pointer;
+    }
+    .btn.danger { border-color: #7f1d1d; color: #fca5a5; }
+    .reveal-box {
+      background: #0a0d13; border: 1px dashed #3b4661; border-radius: 8px;
+      padding: 0.7rem; font-size: 0.76rem; margin-bottom: 0.75rem; line-height: 1.5;
+    }
+    .hidden { display: none; }
+    pre {
+      margin: 0; padding: 0.7rem; background: #07090d; border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.72rem; line-height: 1.38;
+      max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KEYTURN // 4-BOOTH SWITCHBOARD (MQTT-over-WSS)</h1>
+    <div>
+      <span id="mqttStatus" class="pill">MQTT: connecting...</span>
+      <a class="pill" href="/" target="_blank">Open Guest Phone View</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="terminals">
+      <section class="panel" data-term="term-1">
+        <div class="term-head"><span><strong>BOOTH 1 (term-1)</strong> <a class="pill" href="/booth/term-1" target="_blank">Webcam</a></span><span id="led-term-1" class="led-dot"></span></div>
+        <div id="disp-term-1" class="seg7 amber">UAIT</div>
+        <div id="msg-term-1" class="term-msg">Connecting...</div>
+        <div class="keypad" data-keypad="term-1"></div>
+      </section>
+      <section class="panel" data-term="term-2">
+        <div class="term-head"><span><strong>BOOTH 2 (term-2)</strong> <a class="pill" href="/booth/term-2" target="_blank">Webcam</a></span><span id="led-term-2" class="led-dot"></span></div>
+        <div id="disp-term-2" class="seg7 amber">UAIT</div>
+        <div id="msg-term-2" class="term-msg">Connecting...</div>
+        <div class="keypad" data-keypad="term-2"></div>
+      </section>
+      <section class="panel" data-term="term-3">
+        <div class="term-head"><span><strong>BOOTH 3 (term-3)</strong> <a class="pill" href="/booth/term-3" target="_blank">Webcam</a></span><span id="led-term-3" class="led-dot"></span></div>
+        <div id="disp-term-3" class="seg7 amber">UAIT</div>
+        <div id="msg-term-3" class="term-msg">Connecting...</div>
+        <div class="keypad" data-keypad="term-3"></div>
+      </section>
+      <section class="panel" data-term="term-4">
+        <div class="term-head"><span><strong>BOOTH 4 (term-4)</strong> <a class="pill" href="/booth/term-4" target="_blank">Webcam</a></span><span id="led-term-4" class="led-dot"></span></div>
+        <div id="disp-term-4" class="seg7 amber">UAIT</div>
+        <div id="msg-term-4" class="term-msg">Connecting...</div>
+        <div class="keypad" data-keypad="term-4"></div>
+      </section>
+    </div>
+
+    <aside class="panel">
+      <div class="qr-row">
+        <img src="/qr.png" width="120" height="120" alt="Lobby QR">
+        <div>
+          <strong style="font-size:0.88rem">Lobby QR // Carried Lock</strong>
+          <p style="font-size:0.75rem; color:var(--muted); margin:0.3rem 0">
+            Guest 1 creates a lock &rarr; Guest 2 scans Guest 1's phone. Both dial their rotating 10-digit numbers at any two booths.
+          </p>
+          <div id="chainSummary" style="font-size:0.76rem; color:#fcd34d"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="revealToggleBtn" class="btn" type="button">Reveal Trick: ON</button>
+        <button id="tamperBtn" class="btn danger" type="button">Tamper Byte!</button>
+        <button id="resetBtn" class="btn" type="button">Reset Chain</button>
+        <a class="btn" href="/api/chain" target="_blank" style="text-decoration:none">Raw chain.yaml</a>
+      </div>
+
+      <div id="revealBox" class="reveal-box">
+        <strong>Under the Hood (4 + 6 Bijective Split):</strong>
+        <div id="revealText" style="color:var(--muted)">Dial a 10-digit number at any booth to inspect the unmasking.</div>
+      </div>
+
+      <pre id="chainTail">Loading chain.yaml...</pre>
+    </aside>
+  </div>
+
+  <script src="/static/mqtt-ws.js"></script>
+  <script>
+    const terms = ['term-1', 'term-2', 'term-3', 'term-4'];
+    const buffers = Object.fromEntries(terms.map(t => [t, '']));
+    const serverDisplay = Object.fromEntries(terms.map(t => [t, null]));
+    let termSecrets = {};
+    let showReveal = true;
+
+    function formatPhoneBuffer(buf) {
+      if (buf.length <= 3) return buf;
+      if (buf.length <= 6) return buf.slice(0, 3) + '-' + buf.slice(3);
+      return buf.slice(0, 3) + '-' + buf.slice(3, 6) + '-' + buf.slice(6);
+    }
+
+    function renderTermDisplay(termId) {
+      const dispEl = document.getElementById('disp-' + termId);
+      const ledEl = document.getElementById('led-' + termId);
+      const msgEl = document.getElementById('msg-' + termId);
+      const buf = buffers[termId];
+      if (buf.length > 0) {
+        dispEl.textContent = formatPhoneBuffer(buf);
+        dispEl.className = 'seg7 amber';
+        msgEl.textContent = `${buf.length}/10 digits · # to dial, * to clear`;
+        return;
+      }
+      const cmd = serverDisplay[termId];
+      if (!cmd) return;
+      dispEl.textContent = cmd.text || 'UAIT';
+      dispEl.className = 'seg7 ' + (cmd.led || 'amber');
+      ledEl.className = 'led-dot ' + (cmd.led || 'amber');
+      const cd = cmd.countdown_sec > 0 ? ` (${cmd.countdown_sec}s)` : '';
+      msgEl.textContent = (cmd.message || '') + cd;
+    }
+
+    async function onKeyPress(termId, k) {
+      const cmd = serverDisplay[termId];
+      if (k === '*') {
+        if (buffers[termId].length === 0 && cmd && cmd.text === 'CnnCt') {
+          const ts = Math.floor(Date.now() / 1000);
+          const sig = await window.hmacSHA256Hex(termSecrets[termId] || '', `${termId}:HANGUP:${ts}`);
+          mqttClient.publish(`yc/term/${termId}/input`, JSON.stringify({ code: 'HANGUP', ts, sig }));
+          return;
+        }
+        buffers[termId] = '';
+        renderTermDisplay(termId);
+        return;
+      }
+      if (k === '#') {
+        const code = buffers[termId];
+        buffers[termId] = '';
+        if (code.length === 0) {
+          renderTermDisplay(termId);
+          return;
+        }
+        const ts = Math.floor(Date.now() / 1000);
+        const sig = await window.hmacSHA256Hex(termSecrets[termId] || '', `${termId}:${code}:${ts}`);
+        mqttClient.publish(`yc/term/${termId}/input`, JSON.stringify({ code, ts, sig }));
+        return;
+      }
+      if (buffers[termId].length < 10) {
+        buffers[termId] += k;
+        renderTermDisplay(termId);
+      }
+    }
+
+    const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
+    document.querySelectorAll('.keypad').forEach(el => {
+      const termId = el.dataset.keypad;
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key' + (k === '*' ? ' fn' : k === '#' ? ' ok' : '');
+        btn.textContent = k;
+        btn.onclick = () => onKeyPress(termId, k);
+        el.appendChild(btn);
+      });
+    });
+
+    const wsProto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const mqttClient = new window.MiniMQTTWS(wsProto + location.host + '/mqtt', {
+      onConnect: (cli) => cli.subscribe('yc/term/+/display'),
+      onMessage: (topic, payload) => {
+        const m = topic.match(/^yc\/term\/([^/]+)\/display$/);
+        if (!m) return;
+        try {
+          serverDisplay[m[1]] = JSON.parse(payload);
+          if (buffers[m[1]].length === 0) renderTermDisplay(m[1]);
+        } catch {}
+      },
+      onStatus: (status) => { document.getElementById('mqttStatus').textContent = status; }
+    });
+
+    function renderReveal(rev) {
+      const el = document.getElementById('revealText');
+      if (!rev) {
+        el.textContent = 'Dial a 10-digit number at any booth to inspect the unmasking.';
+        return;
+      }
+      el.innerHTML =
+        `Dialed on <b>${rev.terminal_id}</b>: <code>${rev.dialed_pretty}</code><br>` +
+        `&nbsp;├─ <code>[${rev.prefix4}]</code> &rarr; unmask(step ${rev.totp_step}) &rarr; <b>slot #${rev.unmasked_slot}</b> (${rev.lock_id})<br>` +
+        `&nbsp;└─ <code>[${rev.totp6}]</code> &rarr; RFC 6238 TOTP &rarr; <b>${rev.outcome}</b>`;
+    }
+
+    async function refreshChain() {
+      try {
+        const [stRes, chRes] = await Promise.all([fetch('/api/status'), fetch('/api/chain')]);
+        const stData = await stRes.json();
+        const chText = await chRes.text();
+        const st = stData.state;
+        document.getElementById('chainSummary').textContent =
+          `Phase: ${st.phase} | Valid: ${st.chain_valid} | Locks: ${st.active_locks} | Blocks: ${st.block_count}`;
+        renderReveal(st.last_reveal);
+        const lines = chText.trim().split('\n');
+        document.getElementById('chainTail').textContent = lines.slice(-60).join('\n');
+      } catch {}
+    }
+
+    fetch('/api/sim-config').then(r => r.json()).then(d => {
+      termSecrets = d.terminals || {};
+    }).catch(() => {});
+
+    document.getElementById('revealToggleBtn').onclick = (ev) => {
+      showReveal = !showReveal;
+      document.getElementById('revealBox').classList.toggle('hidden', !showReveal);
+      ev.target.textContent = 'Reveal Trick: ' + (showReveal ? 'ON' : 'OFF');
+    };
+    document.getElementById('tamperBtn').onclick = () =>
+      fetch('/api/demo/tamper', { method: 'POST' }).then(refreshChain);
+    document.getElementById('resetBtn').onclick = () =>
+      fetch('/api/demo/reset', { method: 'POST' }).then(refreshChain);
+
+    refreshChain();
+    const es = new EventSource('/api/events');
+    es.onmessage = () => refreshChain();
+  </script>
+</body>
+</html>

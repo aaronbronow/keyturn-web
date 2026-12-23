@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>keyturn // Webcam Booth</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --panel: #131720;
+      --border: #283042;
+      --text: #eef2ff;
+      --muted: #8b95ab;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--bg); color: var(--text);
+    }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.85rem; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    h1 { font-size: 1rem; margin: 0; }
+    .nav { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.76rem; padding: 0.28rem 0.58rem; border-radius: 6px;
+      border: 1px solid var(--border); color: var(--muted); text-decoration: none;
+    }
+    .pill.active { border-color: var(--amber); color: #fcd34d; }
+    .hud {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem;
+    }
+    .seg7 {
+      background: #05070a; border: 2px solid #222938; border-radius: 8px;
+      padding: 0.45rem 0.9rem; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.14em;
+      color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.45);
+    }
+    .seg7.green { color: #4ade80; text-shadow: 0 0 10px rgba(74,222,128,0.45); }
+    .seg7.red { color: #ff4d4d; text-shadow: 0 0 10px rgba(255,77,77,0.5); }
+    .stage {
+      position: relative; background: #05070a; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; min-height: 300px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #remoteVideo { width: 100%; height: 100%; object-fit: cover; display: none; }
+    #localVideo { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .stage.in-call #remoteVideo { display: block; }
+    .stage.in-call #localVideo {
+      position: absolute; right: 12px; bottom: 12px; width: 24%; height: auto;
+      aspect-ratio: 4 / 3; border-radius: 8px; border: 2px solid var(--green); z-index: 3;
+    }
+    .reticle {
+      position: absolute; width: 210px; height: 210px;
+      border: 2px dashed rgba(245,158,11,0.75); border-radius: 14px;
+      pointer-events: none; box-shadow: 0 0 0 9999px rgba(0,0,0,0.28);
+    }
+    .stage.in-call .reticle { display: none; }
+    .cam-banner {
+      position: absolute; top: 12px; left: 12px; z-index: 4;
+      background: rgba(15,20,30,0.85); border: 1px solid var(--border);
+      padding: 0.35rem 0.65rem; border-radius: 6px; font-size: 0.76rem; color: #fcd34d;
+    }
+    .hangup-btn {
+      display: none; position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 5;
+      padding: 0.65rem 1.3rem; border: none; border-radius: 999px;
+      background: var(--red); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .stage.in-call .hangup-btn { display: block; }
+    .manual-row {
+      display: flex; gap: 0.5rem; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem;
+    }
+    .manual-row input {
+      flex: 1; padding: 0.6rem 0.75rem; border-radius: 6px; border: 1px solid var(--border);
+      background: #07090d; color: var(--text); font-family: inherit; font-size: 0.95rem;
+    }
+    .manual-row button {
+      padding: 0.6rem 1rem; border: none; border-radius: 6px;
+      background: var(--amber); color: #111; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1 id="boothTitle">WEBCAM BOOTH</h1>
+      <div class="nav">
+        <a class="pill" data-booth="term-1" href="/booth/term-1">term-1</a>
+        <a class="pill" data-booth="term-2" href="/booth/term-2">term-2</a>
+        <a class="pill" data-booth="term-3" href="/booth/term-3">term-3</a>
+        <a class="pill" data-booth="term-4" href="/booth/term-4">term-4</a>
+        <a class="pill" href="/sim">4-Booth Sim</a>
+        <a class="pill" href="/">Phone UI</a>
+      </div>
+    </header>
+
+    <div class="hud">
+      <div style="display:flex; align-items:center; gap:0.85rem">
+        <div id="dispEl" class="seg7">UAIT</div>
+        <div>
+          <div id="msgEl" style="font-size:0.84rem">Connecting...</div>
+          <div id="mqttStatus" style="font-size:0.74rem; color:var(--muted)">MQTT: connecting...</div>
+        </div>
+      </div>
+      <div id="rtcStatus" style="font-size:0.78rem; color:var(--muted)">QR Scanner Ready</div>
+    </div>
+
+    <div id="stage" class="stage">
+      <div id="camBanner" class="cam-banner">Starting camera...</div>
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div class="reticle"></div>
+      <button id="hangupBtn" class="hangup-btn" type="button">Hang Up</button>
+    </div>
+
+    <form id="manualForm" class="manual-row">
+      <input id="manualInput" placeholder="Fallback: type 10-digit code (no camera needed)" maxlength="14">
+      <button type="submit">Dial</button>
+    </form>
+  </div>
+
+  <canvas id="scanCanvas" style="display:none"></canvas>
+  <script src="/static/vendor/jsQR.js"></script>
+  <script src="/static/mqtt-ws.js"></script>
+  <script>
+    const pathMatch = location.pathname.match(/^\/booth\/([^/]+)$/);
+    const boothId = pathMatch ? pathMatch[1] : 'term-1';
+    document.getElementById('boothTitle').textContent = `WEBCAM BOOTH // ${boothId}`;
+    document.querySelectorAll('.pill[data-booth]').forEach(a => {
+      if (a.dataset.booth === boothId) a.classList.add('active');
+    });
+
+    const dispEl = document.getElementById('dispEl');
+    const msgEl = document.getElementById('msgEl');
+    const mqttStatusEl = document.getElementById('mqttStatus');
+    const rtcStatusEl = document.getElementById('rtcStatus');
+    const stageEl = document.getElementById('stage');
+    const camBanner = document.getElementById('camBanner');
+    const localVideo = document.getElementById('localVideo');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const hangupBtn = document.getElementById('hangupBtn');
+    const scanCanvas = document.getElementById('scanCanvas');
+    const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+
+    let termSecret = '';
+    let localStream = null;
+    let lastScannedCode = '';
+    let lastScannedAt = 0;
+
+    // WebRTC state
+    let pc = null;
+    let activeRoomId = '';
+    let peerTerminal = '';
+    let sentOffer = false;
+    let iceQueue = [];
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.11);
+      } catch {}
+    }
+
+    async function publishInput(code) {
+      if (!termSecret) return;
+      const ts = Math.floor(Date.now() / 1000);
+      const sig = await window.hmacSHA256Hex(termSecret, `${boothId}:${code}:${ts}`);
+      mqttClient.publish(`yc/term/${boothId}/input`, JSON.stringify({ code, ts, sig }));
+    }
+
+    const wsProto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const mqttClient = new window.MiniMQTTWS(wsProto + location.host + '/mqtt', {
+      onStatus: (s) => { mqttStatusEl.textContent = s; },
+      onConnect: (cli) => {
+        cli.subscribe(`yc/term/${boothId}/display`);
+        if (activeRoomId) cli.subscribe(`yc/rtc/${activeRoomId}/+`);
+      },
+      onMessage: (topic, payload) => {
+        if (topic === `yc/term/${boothId}/display`) {
+          try { handleDisplay(JSON.parse(payload)); } catch {}
+          return;
+        }
+        if (activeRoomId && topic.startsWith(`yc/rtc/${activeRoomId}/`)) {
+          try { handleRTCSignal(JSON.parse(payload)); } catch {}
+        }
+      }
+    });
+
+    function handleDisplay(cmd) {
+      dispEl.textContent = cmd.text || 'UAIT';
+      dispEl.className = 'seg7 ' + (cmd.led || 'amber');
+      const cd = cmd.countdown_sec > 0 ? ` (${cmd.countdown_sec}s)` : '';
+      msgEl.textContent = (cmd.message || '') + cd;
+
+      if (cmd.text === 'CnnCt' && cmd.room_id && cmd.peer_terminal) {
+        if (activeRoomId !== cmd.room_id) {
+          startWebRTC(cmd.room_id, cmd.peer_terminal);
+        }
+      } else if (activeRoomId && cmd.text !== 'CnnCt') {
+        endWebRTC();
+      }
+    }
+
+    function startWebRTC(roomId, peer) {
+      endWebRTC();
+      activeRoomId = roomId;
+      peerTerminal = peer;
+      sentOffer = false;
+      iceQueue = [];
+      stageEl.classList.add('in-call');
+      rtcStatusEl.textContent = `Portal ${roomId} ↔ ${peer}`;
+      mqttClient.subscribe(`yc/rtc/${roomId}/+`);
+
+      pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+      });
+
+      if (localStream) {
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+      }
+
+      pc.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) {
+          remoteVideo.srcObject = ev.streams[0];
+        }
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          mqttClient.publish(`yc/rtc/${roomId}/${boothId}`, JSON.stringify({
+            from: boothId, type: 'ice', candidate: ev.candidate
+          }));
+        }
+      };
+
+      const isOfferer = boothId < peer;
+      if (isOfferer) {
+        setTimeout(() => maybeSendOffer(), 300);
+      } else {
+        mqttClient.publish(`yc/rtc/${roomId}/${boothId}`, JSON.stringify({
+          from: boothId, type: 'ready'
+        }));
+      }
+    }
+
+    async function maybeSendOffer() {
+      if (!pc || sentOffer || !activeRoomId) return;
+      sentOffer = true;
+      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+      await pc.setLocalDescription(offer);
+      mqttClient.publish(`yc/rtc/${activeRoomId}/${boothId}`, JSON.stringify({
+        from: boothId, type: 'offer', sdp: pc.localDescription
+      }));
+    }
+
+    async function handleRTCSignal(msg) {
+      if (!pc || !msg || msg.from === boothId) return;
+      if (msg.type === 'ready' && boothId < peerTerminal) {
+        await maybeSendOffer();
+      } else if (msg.type === 'offer') {
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        await flushICE();
+        const ans = await pc.createAnswer();
+        await pc.setLocalDescription(ans);
+        mqttClient.publish(`yc/rtc/${activeRoomId}/${boothId}`, JSON.stringify({
+          from: boothId, type: 'answer', sdp: pc.localDescription
+        }));
+      } else if (msg.type === 'answer') {
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        await flushICE();
+      } else if (msg.type === 'ice' && msg.candidate) {
+        if (pc.remoteDescription) {
+          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        } else {
+          iceQueue.push(msg.candidate);
+        }
+      }
+    }
+
+    async function flushICE() {
+      while (iceQueue.length > 0 && pc && pc.remoteDescription) {
+        const c = iceQueue.shift();
+        try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {}
+      }
+    }
+
+    function endWebRTC() {
+      if (activeRoomId) {
+        mqttClient.unsubscribe(`yc/rtc/${activeRoomId}/+`);
+      }
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      remoteVideo.srcObject = null;
+      activeRoomId = '';
+      peerTerminal = '';
+      sentOffer = false;
+      iceQueue = [];
+      stageEl.classList.remove('in-call');
+      rtcStatusEl.textContent = 'QR Scanner Ready';
+    }
+
+    hangupBtn.addEventListener('click', () => {
+      publishInput('HANGUP');
+      endWebRTC();
+    });
+
+    document.getElementById('manualForm').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const input = document.getElementById('manualInput');
+      const digits = input.value.replace(/\D/g, '');
+      if (digits.length === 10) {
+        publishInput(digits);
+        input.value = '';
+      }
+    });
+
+    async function initCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camBanner.textContent = 'Camera unavailable (use manual dial below)';
+        return;
+      }
+      try {
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+        } catch {
+          localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        localVideo.srcObject = localStream;
+        camBanner.textContent = 'Show rotating phone QR inside box';
+        setInterval(scanFrame, 150);
+      } catch (e) {
+        camBanner.textContent = 'Camera blocked/missing (use manual dial below)';
+      }
+    }
+
+    function scanFrame() {
+      if (activeRoomId || !localStream || localVideo.readyState < 2 || typeof window.jsQR !== 'function') return;
+      const w = localVideo.videoWidth;
+      const h = localVideo.videoHeight;
+      if (!w || !h) return;
+      scanCanvas.width = w;
+      scanCanvas.height = h;
+      scanCtx.drawImage(localVideo, 0, 0, w, h);
+      const img = scanCtx.getImageData(0, 0, w, h);
+      const qr = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+      if (!qr || !qr.data) return;
+
+      const digits = qr.data.replace(/\D/g, '');
+      if (digits.length !== 10) return;
+      const now = Date.now();
+      if (digits === lastScannedCode && now - lastScannedAt < 4000) return;
+
+      lastScannedCode = digits;
+      lastScannedAt = now;
+      beep();
+      camBanner.textContent = `Scanned (${digits.slice(0,3)}) ${digits.slice(3,6)}-${digits.slice(6,10)}`;
+      publishInput(digits);
+    }
+
+    fetch('/api/sim-config')
+      .then(r => r.json())
+      .then(d => { termSecret = (d.terminals || {})[boothId] || ''; })
+      .catch(() => {});
+
+    fetch('/api/status')
+      .then(r => r.json())
+      .then(d => {
+        const st = d.state || {};
+        const call = (st.active_calls || []).find(c => c.terminals.includes(boothId));
+        if (call) {
+          const peer = call.terminals[0] === boothId ? call.terminals[1] : call.terminals[0];
+          handleDisplay({ text: 'CnnCt', led: 'green', room_id: call.room_id, peer_terminal: peer, message: `Connected to ${peer}` });
+        }
+      })
+      .catch(() => {});
+
+    initCamera();
+  </script>
+</body>
+</html>

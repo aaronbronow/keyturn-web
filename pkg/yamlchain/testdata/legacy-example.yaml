@@ -1,0 +1,25 @@
+version: 1.0.0
+author: Aaron
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 0
+  timestamp: 2026-05-27T18:47:31.895Z
+  hashing_strategy: raw
+  data_hash: b4b17978e9fe86d4e647f9f0ac98e0f0112f6e156f3a7f824e9c35dad0eda7e0
+  prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+  meta_hash: b14dd8d674c73ea9f886a1cd36895ff2dd0acb79eb22fca704fb80c5521c10ab
+---
+version: 1.1.0
+author: Aaron
+changes:
+  - Fixed security vulnerability in YAML parser
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 1
+  timestamp: 2026-05-27T18:47:38.483Z
+  hashing_strategy: raw
+  data_hash: bfabbe0d78ef5cebc378d67363db3074bd8a439d3b230f2f5e439f7c96636e21
+  prev_meta_hash: b14dd8d674c73ea9f886a1cd36895ff2dd0acb79eb22fca704fb80c5521c10ab
+  meta_hash: fbfd990a2df103e32935b35525282b358495d18a565e35277f73cb643bcae66b
