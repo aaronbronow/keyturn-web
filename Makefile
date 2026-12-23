@@ -1,7 +1,7 @@
 PATH := /home/aaron/.local/bin:/home/aaron/.local/go/bin:$(PATH)
 IMAGE := keyturn-web:local
 
-.PHONY: help check build test serve run-server docker-build docker-run deploy-gcp
+.PHONY: help check build test e2e serve run-server docker-build docker-run deploy-gcp
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -16,6 +16,9 @@ build: ## Build yamlchain CLI and keyturn-server binaries
 
 test: ## Run verbose race-enabled unit tests
 	go test -race -v ./...
+
+e2e: ## Run full-stack HTTP + SSE + MQTT-over-WS E2E tests
+	go test -race -v -run E2E ./cmd/server ./internal/twoperson
 
 serve: run-server ## Start local switchboard dev server (HTTP :8080, MQTT :1883)
 
