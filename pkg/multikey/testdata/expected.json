@@ -1,0 +1,77 @@
+[
+  {
+    "file": "01-valid-2of2-unlock.yaml",
+    "event_id": "evt_01",
+    "status": "committed",
+    "outcome": "unlock",
+    "quorum_id": "8f1ef3c96a2236dad98ffdadef791c3688da53310dab3980b807255277c2ec41",
+    "actors": [
+      "android-a",
+      "ios-b"
+    ],
+    "turn_hashes": [
+      "4d15f7967c1e44a4e742d2dcd0d00f4063cee419412340dd0c177befb543b0e3",
+      "a0b0e5701ef1bf5dda30d523a5c0fc1e061290ff841c2e81b13618041783315a"
+    ]
+  },
+  {
+    "file": "02-valid-2of3-vote.yaml",
+    "event_id": "evt_02",
+    "status": "committed",
+    "outcome": "option_a",
+    "quorum_id": "f9412b9607064b190d220645361f6619d3a5891201cfaf99e55cd0485e781943",
+    "actors": [
+      "android-a",
+      "android-c"
+    ],
+    "turn_hashes": [
+      "76bf59ac7dc197d7c30984e8fd654c944df953942c493eeb6f7c63aa6f5e6ad4",
+      "cda7f4b6b2cbdd30b0d255cd137a3819ae6e56e90c6a7caec574346ba9b1597e"
+    ]
+  },
+  {
+    "file": "03-block-distance-exceeded.yaml",
+    "event_id": "evt_03",
+    "status": "awaiting_keys"
+  },
+  {
+    "file": "04-time-window-expired.yaml",
+    "event_id": "evt_04",
+    "status": "timed_out",
+    "rejected_reasons": [
+      "expired"
+    ]
+  },
+  {
+    "file": "05-same-client-rejected.yaml",
+    "event_id": "evt_05",
+    "status": "awaiting_keys",
+    "rejected_reasons": [
+      "duplicate_client"
+    ]
+  },
+  {
+    "file": "06-replay-rejected.yaml",
+    "event_id": "evt_06b",
+    "status": "open",
+    "rejected_reasons": [
+      "replay_detected"
+    ]
+  },
+  {
+    "file": "07-cancelled-event.yaml",
+    "event_id": "evt_07",
+    "status": "cancelled",
+    "rejected_reasons": [
+      "event_closed"
+    ]
+  },
+  {
+    "file": "08-offline-fork-tiebreak.yaml",
+    "event_id": "evt_01",
+    "status": "committed",
+    "quorum_id": "8f1ef3c96a2236dad98ffdadef791c3688da53310dab3980b807255277c2ec41",
+    "fork_winner_index": 1,
+    "fork_commit_hash": "283cafa030b47eb08750a4f5b9cc89aa50b4d920085d391b06a1868da56a7039"
+  }
+]

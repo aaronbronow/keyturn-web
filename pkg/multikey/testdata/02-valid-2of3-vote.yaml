@@ -1,0 +1,102 @@
+type: node_genesis
+service: keyturn
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 0
+  timestamp: "2026-12-25T23:35:00.000Z"
+  hashing_strategy: raw
+  data_hash: 17aff9f85aa6d83a129fa7d2089f4851f28bb6d4460e3c95ab1c13f615a0f0e0
+  prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+  meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+---
+topic: vote/policy-42
+type: open
+event_id: evt_02
+intent: vote
+message: Vote on policy-42
+client_id: android-a
+quorum_required: 2
+eligible_clients:
+  - android-a
+  - ios-b
+  - android-c
+choices:
+  - option_a
+  - option_b
+ts_ms: 1766705700000
+time_to_live_ms: 60000
+distance_to_live_blocks: 5
+expires_at_ms: 1766705760000
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 1
+  timestamp: "2026-12-25T23:35:01.000Z"
+  hashing_strategy: raw
+  data_hash: 34dbcd00349975f47398f09a299b13fea137c86c14ca0dd469758a22288a5e3b
+  prev_meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+  meta_hash: 4b6d838a7514d0259a59772084f64d896ea119798e0fd5276733bad92ff1f3b8
+---
+topic: vote/policy-42
+type: key_turn
+event_id: evt_02
+intent: vote
+choice: option_a
+client_id: android-a
+proof_sha256: c4cf0bdc0f88f3a11b4334a104b3aa74f51121c15c3c00f86c5949d5b9bd6f31
+ts_ms: 1766705702000
+received_at_ms: 1766705702050
+time_to_live_ms: 60000
+distance_to_live_blocks: 5
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 2
+  timestamp: "2026-12-25T23:35:02.000Z"
+  hashing_strategy: raw
+  data_hash: 69783a9743a46f9ce6b67abe2fdea70ac89fe37dfdb10d3cea20a7e5de40c985
+  prev_meta_hash: 4b6d838a7514d0259a59772084f64d896ea119798e0fd5276733bad92ff1f3b8
+  meta_hash: 76bf59ac7dc197d7c30984e8fd654c944df953942c493eeb6f7c63aa6f5e6ad4
+---
+topic: vote/policy-42
+type: key_turn
+event_id: evt_02
+intent: vote
+choice: option_b
+client_id: ios-b
+proof_sha256: b8593d328423d2219979827ee29d4be1f19daa16a55757e1cc86712be429a403
+ts_ms: 1766705705000
+received_at_ms: 1766705705050
+time_to_live_ms: 60000
+distance_to_live_blocks: 5
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 3
+  timestamp: "2026-12-25T23:35:03.000Z"
+  hashing_strategy: raw
+  data_hash: cf51426324635c514d17df803dcda3de81ec0d4e66dd52223620615b552d911d
+  prev_meta_hash: 76bf59ac7dc197d7c30984e8fd654c944df953942c493eeb6f7c63aa6f5e6ad4
+  meta_hash: 4cd5e9729e8d9e2a368e4187df7b1321fbb6c2aac49fddc38a846b9a993964c0
+---
+topic: vote/policy-42
+type: key_turn
+event_id: evt_02
+intent: vote
+choice: option_a
+client_id: android-c
+proof_sha256: 3a2ff4653a4f5958ba4745530f014b0f70b0494a43a8ba4474cd8b667d654085
+ts_ms: 1766705710000
+received_at_ms: 1766705710050
+time_to_live_ms: 60000
+distance_to_live_blocks: 5
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 4
+  timestamp: "2026-12-25T23:35:04.000Z"
+  hashing_strategy: raw
+  data_hash: e1253ace13954ab71f6a1aae59ebb4f58c7568b7f5581ba9499e8b2035ce306c
+  prev_meta_hash: 4cd5e9729e8d9e2a368e4187df7b1321fbb6c2aac49fddc38a846b9a993964c0
+  meta_hash: cda7f4b6b2cbdd30b0d255cd137a3819ae6e56e90c6a7caec574346ba9b1597e

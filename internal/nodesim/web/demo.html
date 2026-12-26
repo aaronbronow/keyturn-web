@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>keyturn // feasibility demo</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --border: #2a2a33;
+      --text: #f3f3f6;
+      --muted: #8e8e99;
+      --accent: #e55b2b;
+      --magenta: #ec008c;
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --danger: #ff4d4f;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding-bottom: 56px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 22px; font-weight: 300; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); font-weight: 600; }
+    a.nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    a.nav-link:hover { color: var(--text); border-color: var(--accent); }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .step-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 2px;
+      font-size: 11px;
+      font-family: var(--mono);
+      cursor: pointer;
+      text-align: center;
+    }
+    .step-btn.active {
+      border-color: var(--accent);
+      background: #231612;
+      color: #fff;
+      font-weight: 600;
+    }
+    .step-btn.done { border-color: #246b42; color: #7ef2ad; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    h2 { margin: 0 0 8px 0; font-size: 22px; font-weight: 300; }
+    .pitch { color: #d7d7e0; font-size: 14px; margin: 0 0 12px 0; }
+    .callout {
+      background: #101015;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: #c7c7d4;
+    }
+    .callout strong { color: #fff; }
+    .watch-box {
+      background: #101513;
+      border-left: 3px solid var(--ok);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #c9ebd5;
+    }
+    .watch-box strong { color: #7ef2ad; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+    button.action {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+    }
+    button.action.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.action.ok { border-color: #246b42; color: #7ef2ad; }
+    button.action.danger { border-color: #6e2426; color: #ff8e90; }
+    button.action:active { transform: scale(0.985); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .qr-wrap {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #0e0e12;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .qr-wrap img { width: 148px; height: 148px; border-radius: 8px; background: #fff; padding: 5px; }
+    .qr-meta { flex: 1; min-width: 190px; }
+    .otp-auth-box {
+      background: #0e0e12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .otp-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    input.otp-input {
+      flex: 2;
+      min-width: 160px;
+      background: #09090c;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 16px;
+      letter-spacing: 0.06em;
+    }
+    .auth-result {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: none;
+    }
+    .auth-result.ok { display: block; background: #102418; border: 1px solid var(--ok); color: #7ef2ad; }
+    .auth-result.bad { display: block; background: #261214; border: 1px solid var(--danger); color: #ff8e90; }
+    .code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #c5c5d2;
+      background: #09090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      word-break: break-all;
+      white-space: pre-wrap;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .proof-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { border-color: var(--ok); color: var(--ok); }
+    .pill.bad { border-color: var(--danger); color: var(--danger); }
+    .block-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .block-item:first-child { border-top: none; padding-top: 0; }
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #23232c;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>keyturn <span>feasibility demo</span></h1>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="healthPill" class="pill">CHECKING</span>
+        <a class="nav-link" href="/">&larr; Full Controls</a>
+      </div>
+    </header>
+
+    <div class="stepper" id="stepper"></div>
+
+    <div class="card" id="actCard"></div>
+
+    <div class="card">
+      <div class="proof-header">
+        <strong style="font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Live Chain Proof (Latest Verified Blocks)</strong>
+        <span id="syncStats" class="pill">0 blocks · 0 syncs</span>
+      </div>
+      <div id="blockProofList" class="code">Loading chain blocks...</div>
+    </div>
+
+    <div class="card">
+      <div class="proof-header">
+        <strong style="font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);">Live Round-Trip Feed</strong>
+        <span id="ssePill" class="pill">CONNECTING</span>
+      </div>
+      <div id="feedList" class="code">Waiting for events...</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const ACTS = [
+      {
+        num: 1,
+        short: "Act 1",
+        eyebrow: "Act 1 of 7 · Pair & Authenticate Rotating Code",
+        title: "Enroll an offline OTP & authenticate live",
+        pitch: "Start with what everyone recognizes: enroll a 10-digit rotating Keyturn code (or standard 6-digit TOTP) using a pastable URI or QR, then paste the live code back here to authenticate.",
+        underHood: "<strong>Under the hood:</strong> Both sides compute the exact 30-second RFC 6238 TOTP and bijective 4-digit slot prefix offline. On success, the node appends an <code>otp_authenticated</code> block containing only a scoped <code>proof_sha256</code>—never the raw code.",
+        watch: "<strong>Watch on Pixel 9:</strong> Copy the URI below &rarr; open Keyturn &rarr; tap the magenta QR button &rarr; paste &amp; Add &rarr; tap the live code in <em>codes</em> to copy &rarr; paste it into the Authenticate box below.",
+        showOtp: true,
+        actions: [
+          { label: "Copy Selected Pairing URI", style: "primary", fn: () => copyOtpUri() },
+        ]
+      },
+      {
+        num: 2,
+        short: "Act 2",
+        eyebrow: "Act 2 of 7 · Zero-Account Node Pairing",
+        title: "Pair verified audit log with zero cloud login",
+        pitch: "Keyturn generates a hardware-backed Ed25519 signing key on the phone and syncs the plain-text YAML audit log directly from the node—including the authentication block from Act 1.",
+        underHood: "<strong>Under the hood:</strong> Pasting the Node Pairing JSON gives the phone the node's genesis hash and direct HTTPS URL. Both sides verify the exact same SHA-256 <code>meta_hash</code> chain.",
+        watch: "<strong>Watch on Pixel 9:</strong> Copy the Node Pairing JSON &rarr; paste in Keyturn's Add dialog &rarr; open <em>activity</em> tab to see <code>Verified audit log</code>, <code>live sync active</code>, and your Act 1 <code>otp_authenticated</code> entry.",
+        showNodeQr: true,
+        actions: [
+          { label: "Copy Node Pairing JSON", style: "primary", fn: () => copyNodeJson() },
+          { label: "Reset to Fresh Block #0", style: "", fn: () => resetChain() },
+        ]
+      },
+      {
+        num: 3,
+        short: "Act 3",
+        eyebrow: "Act 3 of 7 · Fail-Closed Agent Approval",
+        title: "120-second structured agent sign-off",
+        pitch: "An autonomous agent requests a production secret lease. The control plane intercepts the call before execution and sends structured, verified fields (never an LLM-written paragraph) with a 120s fail-closed countdown.",
+        underHood: "<strong>Under the hood:</strong> The phone polls <code>/api/2fa/pending</code> every 4s and pops a heads-up Android notification. Tapping <strong>Allow</strong> (biometric) or <strong>Deny</strong> (fast) signs the verdict with Ed25519 and appends a <code>2fa_verdict</code> block.",
+        watch: "<strong>Watch on Pixel 9:</strong> Tap <strong>Fire 2FA Agent Request</strong> below. A heads-up notification arrives within ~4s—tap it to jump to <em>approvals</em>, then tap <strong>Allow</strong>, <strong>Deny</strong>, or <strong>Ignore</strong>.",
+        actions: [
+          { label: "Fire 2FA Agent Request", style: "primary", fn: () => trigger("2fa") },
+          { label: "Fire Audit Block Alert", style: "", fn: () => trigger("block_alert") },
+        ]
+      },
+      {
+        num: 4,
+        short: "Act 4",
+        eyebrow: "Act 4 of 7 · 2-of-2 Timed Lock (M-of-N Quorum)",
+        title: "Two independent keys turn inside a bounded window",
+        pitch: "A virtual co-signer turns Key #1 on <code>unlock/rack-01</code> (45s TTL, 6-block max span). Your phone receives the open lock showing <code>1 of 2 keys</code> and completes the quorum.",
+        underHood: "<strong>Under the hood:</strong> Raw OTP codes never leave the phone—only a scoped <code>proof_sha256</code> is written to the chain. When Key #2 lands inside both the time and block-distance bounds, both sides derive the exact same convergent <code>quorum_id</code> and emit a <code>commit</code> block.",
+        watch: "<strong>Watch on Pixel 9:</strong> A heads-up notification fires for the orange <strong>Timed Lock · 1 of 2 keys</strong> card. Tap <strong>Turn Key</strong> (biometric) and watch the <code>commit</code> block + <code>quorum_id</code> land below.",
+        actions: [
+          { label: "Open 2-of-2 Timed Lock (Key #1 Ready)", style: "primary", fn: () => trigger("multikey_2of2_unlock", true) },
+          { label: "Open 2-of-3 Policy Vote", style: "", fn: () => trigger("multikey_2of3_vote", true) },
+        ]
+      },
+      {
+        num: 5,
+        short: "Act 5",
+        eyebrow: "Act 5 of 7 · Prove the Guardrail",
+        title: "Distance-gated lock (no time limit — blocks or rollover only)",
+        pitch: "Unlike a timed lock, a distance-gated lock has no wall-clock timer. It stays valid until the chain advances past its block-distance limit (6 blocks) or rolls over to a new epoch without reactivating it.",
+        underHood: "<strong>Under the hood:</strong> <code>time_to_live_ms: 0</code> disables the clock timer; the reducer enforces <code>max(block_index) - min(block_index) &lt;= DTL</code> (and drops unrenewed locks on <code>genesis_rollover</code>).",
+        watch: "<strong>Watch on Pixel 9:</strong> Click Step 1 (orange <code>Distance-Gated Lock · 6 blocks left</code> card appears with no clock timer), then click Step 2. Within ~4s, the card flips red to <code>Block-Distance Exceeded · 7 / 6 blocks</code> and disables the button.",
+        actions: [
+          { label: "1. Open Distance-Gated Lock (DTL = 6)", style: "primary", fn: () => trigger("multikey_dtl_lock", true) },
+          { label: "2. Inject 7 Filler Blocks (> DTL)", style: "danger", fn: () => trigger("dtl_exceeded") },
+        ]
+      },
+      {
+        num: 6,
+        short: "Act 6",
+        eyebrow: "Act 6 of 7 · On-Device Audit Alert Rules",
+        title: "Verified log blocks trigger local notifications",
+        pitch: "Instead of trusting push server payloads, the phone evaluates declarative alert rules locally—only after verifying every block's SHA-256 chain linkage.",
+        underHood: "<strong>Under the hood:</strong> On initial pairing, backfill suppression advances the cursor without spamming history. New <code>agent_birth</code> and <code>acl_updated</code> blocks match enabled rules on-device and fire Android alerts.",
+        watch: "<strong>Watch on Pixel 9:</strong> Open <em>activity</em> &rarr; tap the bell icon to see <strong>Local alert rules</strong>. Trigger either event below and watch verified blocks + local Android alerts arrive.",
+        actions: [
+          { label: "Emit agent_birth Block", style: "primary", fn: () => trigger("agent_birth") },
+          { label: "Emit acl_updated Block", style: "ok", fn: () => trigger("acl_updated") },
+        ]
+      },
+      {
+        num: 7,
+        short: "Act 7",
+        eyebrow: "Act 7 of 7 · Live Tamper Proof & Recovery",
+        title: "Break the chain on purpose and watch the phone catch it",
+        pitch: "Flip a single word inside Block #0 on the server. Because every block hashes its raw payload and chains to the previous <code>meta_hash</code>, the phone refuses to trust the tampered log.",
+        underHood: "<strong>Under the hood:</strong> <code>YamlChainParser.verify()</code> recomputes <code>data_hash</code> and <code>meta_hash</code> locally on every sync. A tampered server cannot hide edits.",
+        watch: "<strong>Watch on Pixel 9:</strong> On the <em>activity</em> tab, tap <strong>Inject Block #0 Tamper</strong> below. Within ~4s, the green status turns red: <code>Integrity check failed (data_hash)</code>. Then click <strong>Restore Fresh Chain</strong>.",
+        actions: [
+          { label: "Inject Block #0 Tamper", style: "danger", fn: () => trigger("tamper") },
+          { label: "Restore Fresh Chain", style: "ok", fn: () => resetChain() },
+        ]
+      }
+    ];
+
+    let currentAct = 0;
+    let otpMode = "keyturn"; // "keyturn" (10-digit) | "totp" (6-digit)
+    let completedActs = new Set();
+    let stateData = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function renderStepper() {
+      const root = document.getElementById("stepper");
+      root.innerHTML = ACTS.map((a, i) => {
+        const cls = i === currentAct ? "step-btn active" : (completedActs.has(i) ? "step-btn done" : "step-btn");
+        return `<button class="${cls}" onclick="goAct(${i})">${a.short}</button>`;
+      }).join("");
+    }
+
+    function selectOtpMode(mode) {
+      otpMode = mode;
+      renderAct();
+    }
+
+    function renderAct() {
+      const act = ACTS[currentAct];
+      renderStepper();
+
+      let extraHtml = "";
+      if (act.showOtp) {
+        const uri = stateData ? (otpMode === "keyturn" ? stateData.keyturn_uri : stateData.totp_uri) : "Loading...";
+        const qrPath = otpMode === "keyturn" ? "/qr/keyturn.png" : "/qr/totp.png";
+        extraHtml = `
+          <div class="tabs">
+            <button class="tab ${otpMode === "keyturn" ? "active" : ""}" onclick="selectOtpMode('keyturn')">10-Digit Rotating (keyturn://)</button>
+            <button class="tab ${otpMode === "totp" ? "active" : ""}" onclick="selectOtpMode('totp')">6-Digit Standard (otpauth://)</button>
+          </div>
+          <div class="qr-wrap">
+            <img id="demoOtpImg" src="${qrPath}" alt="OTP Pairing QR" />
+            <div class="qr-meta">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Pastable OTP URI (scan or copy into Keyturn):</div>
+              <div id="demoOtpUri" class="code">${escapeHtml(uri)}</div>
+            </div>
+          </div>
+          <div class="otp-auth-box">
+            <div style="font-size:12px;color:var(--muted);">Authenticate using the live code shown in Keyturn's <em>codes</em> tab:</div>
+            <div class="otp-input-row">
+              <input id="otpCodeInput" class="otp-input" type="text" inputmode="numeric" placeholder="e.g. (123) 456-7890 or 123456" />
+              <button class="action ok" style="flex:1;" onclick="verifyOtp()">Authenticate Code</button>
+            </div>
+            <div id="otpAuthResult" class="auth-result"></div>
+          </div>
+        `;
+      } else if (act.showNodeQr) {
+        extraHtml = `
+          <div class="qr-wrap">
+            <img id="demoQrImg" src="/qr/node.png" alt="Node Pairing QR" />
+            <div class="qr-meta">
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Scan or copy this Node Pairing JSON into Keyturn (Dev):</div>
+              <div id="demoQrJson" class="code">${stateData ? escapeHtml(stateData.node_pairing_json) : "Loading..."}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const btnsHtml = act.actions.map((a, idx) =>
+        `<button class="action ${a.style || ""}" onclick="runActAction(${idx})">${a.label}</button>`
+      ).join("");
+
+      const navHtml = `
+        <div class="row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="action" onclick="goAct(${Math.max(0, currentAct - 1)})" ${currentAct === 0 ? "disabled style='opacity:0.4'" : ""}>&larr; Previous Act</button>
+          <button class="action ok" onclick="nextAct()">${currentAct === ACTS.length - 1 ? "Restart at Act 1" : "Next Act &rarr;"}</button>
+        </div>
+      `;
+
+      document.getElementById("actCard").innerHTML = `
+        <div class="eyebrow">${act.eyebrow}</div>
+        <h2>${act.title}</h2>
+        <p class="pitch">${act.pitch}</p>
+        <div class="callout">${act.underHood}</div>
+        <div class="watch-box">${act.watch}</div>
+        ${extraHtml}
+        <div class="row">${btnsHtml}</div>
+        ${navHtml}
+      `;
+    }
+
+    function goAct(idx) {
+      currentAct = idx;
+      renderAct();
+      refreshAll();
+    }
+
+    function nextAct() {
+      completedActs.add(currentAct);
+      currentAct = (currentAct + 1) % ACTS.length;
+      renderAct();
+      refreshAll();
+    }
+
+    function runActAction(idx) {
+      completedActs.add(currentAct);
+      ACTS[currentAct].actions[idx].fn();
+    }
+
+    async function copyOtpUri() {
+      if (!stateData) return;
+      const uri = otpMode === "keyturn" ? stateData.keyturn_uri : stateData.totp_uri;
+      try {
+        await navigator.clipboard.writeText(uri);
+        toast("Copied " + (otpMode === "keyturn" ? "keyturn://" : "otpauth://") + " URI");
+      } catch {
+        toast("Copy the URI from the box above");
+      }
+    }
+
+    async function copyNodeJson() {
+      if (!stateData) return;
+      try {
+        await navigator.clipboard.writeText(stateData.node_pairing_json);
+        toast("Copied Node Pairing JSON");
+      } catch {
+        toast("Copy the JSON from the box above");
+      }
+    }
+
+    async function verifyOtp() {
+      const input = document.getElementById("otpCodeInput");
+      const out = document.getElementById("otpAuthResult");
+      if (!input || !out) return;
+      const code = input.value.trim();
+      const res = await fetch("/api/sim/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      const data = await res.json();
+      if (res.ok && data.authenticated) {
+        completedActs.add(0);
+        renderStepper();
+        const extra = data.slot ? ` · slot ${data.slot}` : "";
+        out.className = "auth-result ok";
+        out.textContent = `AUTHENTICATED (${data.mode}${extra} · step #${data.step} · block #${data.block_index})`;
+        toast("Code verified & recorded in audit log");
+      } else {
+        out.className = "auth-result bad";
+        out.textContent = "REJECTED: " + (data.error || "Invalid code");
+      }
+      await refreshAll();
+    }
+
+    async function trigger(kind, virtualFirst = true) {
+      const res = await fetch("/api/sim/trigger", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind, virtual_first_turn: virtualFirst })
+      });
+      const data = await res.json();
+      toast(res.ok ? ("Executed: " + kind) : (data.error || "Trigger failed"));
+      await refreshAll();
+    }
+
+    async function resetChain() {
+      await fetch("/api/sim/reset", { method: "POST" });
+      toast("Chain reset to fresh Block #0");
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      const [sRes, bRes] = await Promise.all([
+        fetch("/api/sim/state"),
+        fetch("/api/sim/blocks/tail?n=5")
+      ]);
+      stateData = await sRes.json();
+      const tail = await bRes.json();
+      const s = stateData.snapshot;
+
+      const hp = document.getElementById("healthPill");
+      hp.textContent = s.chain_healthy ? "CHAIN VALID" : "TAMPERED";
+      hp.className = "pill " + (s.chain_healthy ? "ok" : "bad");
+
+      document.getElementById("syncStats").textContent = `${s.block_count} blocks · ${s.sync_count} syncs`;
+
+      const otpUriBox = document.getElementById("demoOtpUri");
+      if (otpUriBox) {
+        otpUriBox.textContent = otpMode === "keyturn" ? stateData.keyturn_uri : stateData.totp_uri;
+      }
+      const qrBox = document.getElementById("demoQrJson");
+      if (qrBox) {
+        qrBox.textContent = stateData.node_pairing_json;
+        document.getElementById("demoQrImg").src = "/qr/node.png?v=" + encodeURIComponent(s.genesis_hash || "0");
+      }
+
+      const blocks = (tail.blocks || []).slice().reverse();
+      document.getElementById("blockProofList").innerHTML = blocks.length
+        ? blocks.map(b => `
+            <div class="block-item">
+              <div class="block-meta">
+                <span>Block #${b.index}</span>
+                <span>meta_hash: ${(b.meta_hash || "").slice(0, 16)}…</span>
+              </div>
+              <div>${escapeHtml((b.data_raw || "").trim())}</div>
+            </div>
+          `).join("")
+        : "No blocks yet.";
+
+      const feed = (s.timeline || []).slice(0, 12);
+      document.getElementById("feedList").textContent = feed.length
+        ? feed.map(ev => {
+            const rtt = ev.round_trip_ms ? ` [RTT ${ev.round_trip_ms}ms]` : "";
+            return `${ev.timestamp} [${ev.kind.toUpperCase()}] ${ev.summary}${rtt}${ev.detail ? " — " + ev.detail : ""}`;
+          }).join("\n")
+        : "Waiting for events...";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function connectSSE() {
+      const es = new EventSource("/api/sim/events");
+      es.onopen = () => {
+        const p = document.getElementById("ssePill");
+        p.textContent = "LIVE";
+        p.className = "pill ok";
+      };
+      es.onerror = () => {
+        const p = document.getElementById("ssePill");
+        p.textContent = "RECONNECTING";
+        p.className = "pill";
+      };
+      es.addEventListener("timeline", () => refreshAll());
+    }
+
+    renderAct();
+    refreshAll();
+    connectSSE();
+  </script>
+</body>
+</html>

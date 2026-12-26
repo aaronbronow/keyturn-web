@@ -1,0 +1,74 @@
+type: node_genesis
+service: keyturn
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 0
+  timestamp: "2026-12-25T23:35:00.000Z"
+  hashing_strategy: raw
+  data_hash: 17aff9f85aa6d83a129fa7d2089f4851f28bb6d4460e3c95ab1c13f615a0f0e0
+  prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+  meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+---
+topic: unlock/rack-01
+type: open
+event_id: evt_04
+intent: unlock
+message: Unlock rack-01
+client_id: android-a
+quorum_required: 2
+ts_ms: 1766705700000
+time_to_live_ms: 10000
+distance_to_live_blocks: 4
+expires_at_ms: 1766705710000
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 1
+  timestamp: "2026-12-25T23:35:01.000Z"
+  hashing_strategy: raw
+  data_hash: 87686e0d044d2ca991ebdd7cc57fe9281926c1e818ec12735b9377824e4f1ca8
+  prev_meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+  meta_hash: 17584b81a618cf3714bc482abd08c6f31cff5003402c47b1b21cdf59dd2db36d
+---
+topic: unlock/rack-01
+type: key_turn
+event_id: evt_04
+intent: unlock
+choice: unlock
+client_id: android-a
+proof_sha256: aaaa04
+ts_ms: 1766705701000
+received_at_ms: 1766705701050
+time_to_live_ms: 10000
+distance_to_live_blocks: 4
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 2
+  timestamp: "2026-12-25T23:35:02.000Z"
+  hashing_strategy: raw
+  data_hash: 299e9a4e8978a69fa415b6fde624a70d7b7e5ce7d3f6679d63d7b36dfc5960f4
+  prev_meta_hash: 17584b81a618cf3714bc482abd08c6f31cff5003402c47b1b21cdf59dd2db36d
+  meta_hash: df6e71e378f7f44ff05315aa0d86f0c1a832dd67df62dfc4f853573808ea6d8c
+---
+topic: unlock/rack-01
+type: key_turn
+event_id: evt_04
+intent: unlock
+choice: unlock
+client_id: ios-b
+proof_sha256: bbbb04
+ts_ms: 1766705715000
+received_at_ms: 1766705715050
+time_to_live_ms: 10000
+distance_to_live_blocks: 4
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 3
+  timestamp: "2026-12-25T23:35:03.000Z"
+  hashing_strategy: raw
+  data_hash: 7e76c6879228cb13e6b70c843893205765bbe5e73d5473dd29223245ed45da3d
+  prev_meta_hash: df6e71e378f7f44ff05315aa0d86f0c1a832dd67df62dfc4f853573808ea6d8c
+  meta_hash: 59355fae61f5a586782a41d254384b1afcf212474a242f0ca8704021173bbc3e

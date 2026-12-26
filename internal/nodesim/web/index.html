@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>keyturn // nodesim</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141418;
+      --surface-2: #1c1c22;
+      --border: #2a2a33;
+      --text: #f3f3f6;
+      --muted: #8e8e99;
+      --accent: #e55b2b;
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --danger: #ff4d4f;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.4;
+      padding-bottom: 48px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: -0.02em; }
+    h1 span { color: var(--accent); font-weight: 600; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill.running { border-color: var(--ok); color: var(--ok); }
+    .pill.paused { border-color: var(--warn); color: var(--warn); }
+    .pill.tampered { border-color: var(--danger); color: var(--danger); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-family: var(--mono); font-size: 16px; margin-top: 2px; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 440px) { .grid { grid-template-columns: 1fr; } }
+    button, select {
+      appearance: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    button:active { transform: scale(0.985); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; text-align: center; }
+    button.ok { border-color: #246b42; color: #7ef2ad; text-align: center; }
+    button.warn { border-color: #705b16; color: #ffd966; text-align: center; }
+    button.danger { border-color: #6e2426; color: #ff8e90; text-align: center; }
+    button small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1; min-width: 90px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .tab {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 999px;
+      width: auto;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: #0f0f13;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .qr-box img { width: 210px; height: 210px; border-radius: 8px; background: #fff; padding: 6px; }
+    .code {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #c5c5d2;
+      background: #09090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      word-break: break-all;
+      max-height: 82px;
+      overflow-y: auto;
+    }
+    .item {
+      border-top: 1px solid var(--border);
+      padding: 9px 0;
+    }
+    .item:first-child { border-top: none; padding-top: 2px; }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .tag.verdict, .tag.multikey { color: #7ef2ad; }
+    .tag.approval { color: #ffd966; }
+    .tag.fault { color: #ff8e90; }
+    .tag.sync, .tag.relay { color: #7cc4ff; }
+    .detail { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 3px; word-break: break-word; }
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #23232c;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 50;
+      max-width: 92vw;
+    }
+    label.toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>keyturn <span>nodesim</span></h1>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <a href="/demo" style="font-size:11px;font-family:var(--mono);color:#fff;background:var(--accent);text-decoration:none;padding:4px 9px;border-radius:999px;">GUIDED DEMO &rarr;</a>
+        <span id="healthPill" class="pill">VERIFYING</span>
+        <span id="runnerPill" class="pill">IDLE</span>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Blocks</div><div class="v" id="statBlocks">0 / 1024</div></div>
+      <div class="stat"><div class="k">Mobile Syncs</div><div class="v" id="statSyncs">0</div></div>
+      <div class="stat"><div class="k">Clock Skew</div><div class="v" id="statSkew">0s</div></div>
+    </div>
+
+    <section>
+      <h2>
+        <span>Pair Mobile App</span>
+        <button class="tab" style="padding:4px 9px;" onclick="togglePairing()">Hide / Show</button>
+      </h2>
+      <div id="pairingBody">
+        <div class="tabs">
+          <button class="tab active" id="tab-url" onclick="selectQr('url')">Server URL (Prod App)</button>
+          <button class="tab" id="tab-node" onclick="selectQr('node')">Node Pairing JSON</button>
+          <button class="tab" id="tab-totp" onclick="selectQr('totp')">TOTP 6-Digit</button>
+          <button class="tab" id="tab-keyturn" onclick="selectQr('keyturn')">Rotating 10-Digit</button>
+        </div>
+        <div class="qr-box">
+          <img id="qrImg" src="/qr/url.png" alt="Pairing QR" />
+          <div id="qrText" class="code">Loading...</div>
+          <div class="row" style="width:100%;">
+            <button class="primary" onclick="copyQrText()">Copy Pairing Payload</button>
+            <button onclick="window.open('/api/chain.yaml','_blank')" style="text-align:center;">View chain.yaml</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>Continuous Simulation</span><span id="simCount" class="tag">0 fired</span></h2>
+      <div class="row" style="margin-bottom:8px;">
+        <select id="presetSelect">
+          <option value="quiet">Quiet Homelab (18s)</option>
+          <option value="busy">Busy Agent Fleet (7s)</option>
+          <option value="soak">Rollover Soak (2s)</option>
+        </select>
+        <select id="speedSelect">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="2">2.0x</option>
+          <option value="4">4.0x</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="ok" onclick="runner('start')">Start</button>
+        <button class="warn" onclick="runner('pause')">Pause</button>
+        <button onclick="runner('stop')" style="text-align:center;">Stop</button>
+        <button class="danger" onclick="resetSim()">Reset Chain</button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>Trigger Workflows</span></h2>
+      <label class="toggle">
+        <input type="checkbox" id="virtualFirst" checked />
+        Virtual co-signer turns Key #1 automatically (1 phone completes 2-of-2)
+      </label>
+      <div class="grid">
+        <button onclick="trigger('2fa')">2FA Agent Request<small>120s fail-closed secrets.fetch</small></button>
+        <button onclick="trigger('block_alert')">Audit Block Alert<small>Anomalous egress alert</small></button>
+        <button onclick="trigger('multikey_2of2_unlock')">2-of-2 Timed Unlock<small>unlock/rack-01 (45s / 6 blk)</small></button>
+        <button onclick="trigger('multikey_2of3_vote')">2-of-3 Policy Vote<small>vote/policy-42 (approve/reject)</small></button>
+        <button onclick="trigger('multikey_approve')">2-of-2 Prod Deploy<small>approve/prod-deploy</small></button>
+        <button onclick="trigger('agent_birth')">Chain: agent_birth<small>Tests local rule notification</small></button>
+        <button onclick="trigger('acl_updated')">Chain: acl_updated<small>Tests high-priority rule alert</small></button>
+        <button onclick="trigger('ntfy_alert')">Topic Alert (P4)<small>ntfy-style POST /topics/...</small></button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>Active Approvals &amp; Multi-Key Events</span></h2>
+      <div id="activeList" class="detail">None yet. Trigger a workflow above.</div>
+    </section>
+
+    <section>
+      <h2><span>Edge-Case &amp; Fault Injectors</span></h2>
+      <div class="grid">
+        <button onclick="trigger('stale_wake')">Stale Push Wake<small>Expired 60s ago (silent drop)</small></button>
+        <button onclick="trigger('dtl_exceeded')">Exceed Block Distance<small>Appends 7 filler blocks (&gt; DTL)</small></button>
+        <button onclick="trigger('spam_burst')">Looping Agent Burst<small>5x same collapse ID</small></button>
+        <button onclick="setSkew()">Cycle Clock Skew<small>0s &rarr; +45s &rarr; -45s</small></button>
+        <button onclick="trigger('rollover')">Trigger Genesis Rollover<small>Archives epoch &amp; links block #0</small></button>
+        <button class="danger" style="text-align:left;" onclick="trigger('tamper')">Inject Block Tamper<small>Corrupts block #0 (Reset fixes)</small></button>
+      </div>
+    </section>
+
+    <section>
+      <h2><span>Live Round-Trip Timeline</span><span id="sseStatus" class="tag">CONNECTING</span></h2>
+      <div id="timeline" class="detail">Waiting for events...</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let stateData = null;
+    let activeQr = 'url';
+    const skews = [0, 45000, -45000];
+    let skewIdx = 0;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function togglePairing() {
+      const el = document.getElementById('pairingBody');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function selectQr(mode) {
+      activeQr = mode;
+      ['url', 'node', 'totp', 'keyturn'].forEach(m => {
+        document.getElementById('tab-' + m).classList.toggle('active', m === mode);
+      });
+      renderQr();
+    }
+
+    function renderQr() {
+      if (!stateData) return;
+      const map = {
+        url: { img: '/qr/url.png', text: stateData.base_url },
+        node: { img: '/qr/node.png', text: stateData.node_pairing_json },
+        totp: { img: '/qr/totp.png', text: stateData.totp_uri },
+        keyturn: { img: '/qr/keyturn.png', text: stateData.keyturn_uri },
+      };
+      const cur = map[activeQr];
+      document.getElementById('qrImg').src = cur.img + '?v=' + encodeURIComponent(stateData.snapshot.genesis_hash || '0');
+      document.getElementById('qrText').textContent = cur.text;
+    }
+
+    async function copyQrText() {
+      const txt = document.getElementById('qrText').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast('Copied pairing payload');
+      } catch {
+        toast('Select and copy the box above');
+      }
+    }
+
+    async function refreshState() {
+      const res = await fetch('/api/sim/state');
+      stateData = await res.json();
+      const s = stateData.snapshot;
+
+      document.getElementById('statBlocks').textContent = `${s.block_count} / ${s.max_blocks}`;
+      document.getElementById('statSyncs').textContent = String(s.sync_count);
+      document.getElementById('statSkew').textContent = `${Math.round(s.clock_skew_ms / 1000)}s`;
+      document.getElementById('simCount').textContent = `${s.runner.events_fired} fired`;
+
+      const hp = document.getElementById('healthPill');
+      hp.textContent = s.chain_healthy ? 'CHAIN VALID' : 'TAMPERED';
+      hp.className = 'pill ' + (s.chain_healthy ? 'running' : 'tampered');
+
+      const rp = document.getElementById('runnerPill');
+      rp.textContent = s.runner.state.toUpperCase();
+      rp.className = 'pill ' + (s.runner.state === 'running' ? 'running' : s.runner.state === 'paused' ? 'paused' : '');
+
+      renderQr();
+      renderActive(s);
+      renderTimeline(s.timeline || []);
+    }
+
+    function renderActive(s) {
+      const root = document.getElementById('activeList');
+      const parts = [];
+      (s.multikey_events || []).slice(0, 5).forEach(ev => {
+        const btn = (ev.quorum_state === 'open' || ev.quorum_state === 'awaiting_keys')
+          ? `<div class="row" style="margin-top:6px;">
+               <button class="ok" style="padding:7px;" onclick="simTurn('${ev.event_id}','mobile_turn')">Simulate Phone Turn</button>
+               <button style="padding:7px;text-align:center;" onclick="simTurn('${ev.event_id}','virtual_turn')">Virtual Key #2</button>
+             </div>` : '';
+        parts.push(`<div class="item">
+          <div class="item-top"><strong>${ev.topic}</strong><span class="tag multikey">${ev.quorum_state} (${(ev.turns||[]).length}/${ev.quorum_required})</span></div>
+          <div class="detail">${ev.event_id} · ${ev.message}${ev.outcome ? ' · outcome=' + ev.outcome : ''}</div>
+          ${btn}
+        </div>`);
+      });
+      (s.pending_approvals || []).slice(0, 5).forEach(ap => {
+        const rtt = ap.round_trip_ms ? ` · RTT ${ap.round_trip_ms}ms` : '';
+        parts.push(`<div class="item">
+          <div class="item-top"><strong>${ap.title}</strong><span class="tag approval">${ap.status}${rtt}</span></div>
+          <div class="detail">${ap.request_id} · ${ap.detail}</div>
+        </div>`);
+      });
+      root.innerHTML = parts.length ? parts.join('') : '<div class="detail">None yet. Trigger a workflow above.</div>';
+    }
+
+    function renderTimeline(items) {
+      const root = document.getElementById('timeline');
+      if (!items.length) {
+        root.innerHTML = '<div class="detail">No events recorded yet.</div>';
+        return;
+      }
+      root.innerHTML = items.slice(0, 35).map(ev => {
+        const rtt = ev.round_trip_ms ? ` · ${ev.round_trip_ms}ms` : '';
+        return `<div class="item">
+          <div class="item-top">
+            <span>${ev.summary}${rtt}</span>
+            <span class="tag ${ev.kind}">${ev.kind}</span>
+          </div>
+          <div class="detail">${ev.timestamp}${ev.detail ? ' · ' + ev.detail : ''}</div>
+        </div>`;
+      }).join('');
+    }
+
+    async function trigger(kind) {
+      const virtualFirst = document.getElementById('virtualFirst').checked;
+      const res = await fetch('/api/sim/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, virtual_first_turn: virtualFirst })
+      });
+      const data = await res.json();
+      if (!res.ok) toast(data.error || 'Trigger failed');
+      else toast('Triggered ' + kind);
+      await refreshState();
+    }
+
+    async function simTurn(eventId, kind) {
+      const res = await fetch('/api/sim/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, event_id: eventId, signer_index: 1 })
+      });
+      const data = await res.json();
+      if (!res.ok) toast(data.error || 'Turn failed');
+      else toast('Recorded turn for ' + eventId);
+      await refreshState();
+    }
+
+    async function runner(action) {
+      const preset = document.getElementById('presetSelect').value;
+      const speed = parseFloat(document.getElementById('speedSelect').value);
+      await fetch('/api/sim/runner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, preset, speed })
+      });
+      toast('Simulation ' + action);
+      await refreshState();
+    }
+
+    async function setSkew() {
+      skewIdx = (skewIdx + 1) % skews.length;
+      await fetch('/api/sim/runner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clock_skew_ms: skews[skewIdx] })
+      });
+      toast(`Clock skew: ${skews[skewIdx] / 1000}s`);
+      await refreshState();
+    }
+
+    async function resetSim() {
+      await fetch('/api/sim/reset', { method: 'POST' });
+      toast('Chain reset to fresh genesis');
+      await refreshState();
+    }
+
+    function connectSSE() {
+      const es = new EventSource('/api/sim/events');
+      es.onopen = () => { document.getElementById('sseStatus').textContent = 'LIVE'; };
+      es.onerror = () => { document.getElementById('sseStatus').textContent = 'RECONNECTING'; };
+      es.addEventListener('timeline', () => { refreshState(); });
+    }
+
+    refreshState();
+    connectSSE();
+  </script>
+</body>
+</html>

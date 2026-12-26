@@ -1,0 +1,16 @@
+services:
+  nodesim:
+    build:
+      context: .
+      dockerfile: Dockerfile.nodesim
+      network: host
+    image: keyturn-nodesim:local
+    container_name: keyturn-nodesim
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      PORT: "8090"
+      DATA_DIR: "/tmp/keyturn-nodesim"
+      NODE_LABEL: "${NODE_LABEL:-Keyturn NodeSim (ubuntu-dev)}"
+      PUBLIC_URL: "${PUBLIC_URL:-}"

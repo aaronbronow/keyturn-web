@@ -1,0 +1,105 @@
+branch_a: |
+    type: node_genesis
+    service: keyturn
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 0
+      timestamp: "2026-12-25T23:35:00.000Z"
+      hashing_strategy: raw
+      data_hash: 17aff9f85aa6d83a129fa7d2089f4851f28bb6d4460e3c95ab1c13f615a0f0e0
+      prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+      meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+    ---
+    topic: unlock/rack-01
+    type: open
+    event_id: evt_01
+    intent: unlock
+    message: Unlock rack-01
+    client_id: android-a
+    quorum_required: 2
+    ts_ms: 1766705700000
+    time_to_live_ms: 30000
+    distance_to_live_blocks: 4
+    expires_at_ms: 1766705730000
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 1
+      timestamp: "2026-12-25T23:35:01.000Z"
+      hashing_strategy: raw
+      data_hash: c76013b764cef483b97ea4b041d5c0988a36add8fc127d42e1d944c6ac2b2287
+      prev_meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+      meta_hash: 15caacdd777466912fd3fbef09043617f5f8977cce6729d8db5ef04ab1ae62fd
+    ---
+    topic: unlock/rack-01
+    type: commit
+    event_id: evt_01
+    intent: unlock
+    outcome: unlock
+    quorum_id: 8f1ef3c96a2236dad98ffdadef791c3688da53310dab3980b807255277c2ec41
+    committed_at_ms: 1766705709001
+    committer: android-a
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 2
+      timestamp: "2026-12-25T23:35:02.000Z"
+      hashing_strategy: raw
+      data_hash: 3283e627aa00c12ca2cee7533a53c9bd685c0b03c9c0ab9ebdcf40070354a1a6
+      prev_meta_hash: 15caacdd777466912fd3fbef09043617f5f8977cce6729d8db5ef04ab1ae62fd
+      meta_hash: 884ec5a0bb334f7f1313febf758a17665d6d908967adf177a7d59400a28028b8
+branch_b: |
+    type: node_genesis
+    service: keyturn
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 0
+      timestamp: "2026-12-25T23:35:00.000Z"
+      hashing_strategy: raw
+      data_hash: 17aff9f85aa6d83a129fa7d2089f4851f28bb6d4460e3c95ab1c13f615a0f0e0
+      prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+      meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+    ---
+    topic: unlock/rack-01
+    type: open
+    event_id: evt_01
+    intent: unlock
+    message: Unlock rack-01
+    client_id: android-a
+    quorum_required: 2
+    ts_ms: 1766705700000
+    time_to_live_ms: 30000
+    distance_to_live_blocks: 4
+    expires_at_ms: 1766705730000
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 1
+      timestamp: "2026-12-25T23:35:01.000Z"
+      hashing_strategy: raw
+      data_hash: c76013b764cef483b97ea4b041d5c0988a36add8fc127d42e1d944c6ac2b2287
+      prev_meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+      meta_hash: 15caacdd777466912fd3fbef09043617f5f8977cce6729d8db5ef04ab1ae62fd
+    ---
+    topic: unlock/rack-01
+    type: commit
+    event_id: evt_01
+    intent: unlock
+    outcome: unlock
+    quorum_id: 8f1ef3c96a2236dad98ffdadef791c3688da53310dab3980b807255277c2ec41
+    committed_at_ms: 1766705709002
+    committer: ios-b
+    ---
+    $yaml-chain-meta:
+      version: 1.0.0
+      block_index: 2
+      timestamp: "2026-12-25T23:35:02.000Z"
+      hashing_strategy: raw
+      data_hash: f218831a0575a7866fa8d111ec829e9c5edf9fcd73b4dcb5f8131843e4911a7d
+      prev_meta_hash: 15caacdd777466912fd3fbef09043617f5f8977cce6729d8db5ef04ab1ae62fd
+      meta_hash: 283cafa030b47eb08750a4f5b9cc89aa50b4d920085d391b06a1868da56a7039
+expected_commit_hash: 283cafa030b47eb08750a4f5b9cc89aa50b4d920085d391b06a1868da56a7039
+expected_winner_index: 1
+quorum_id: 8f1ef3c96a2236dad98ffdadef791c3688da53310dab3980b807255277c2ec41

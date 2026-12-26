@@ -1,0 +1,95 @@
+type: node_genesis
+service: keyturn
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 0
+  timestamp: "2026-12-25T23:35:00.000Z"
+  hashing_strategy: raw
+  data_hash: 17aff9f85aa6d83a129fa7d2089f4851f28bb6d4460e3c95ab1c13f615a0f0e0
+  prev_meta_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+  meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+---
+topic: unlock/rack-01
+type: open
+event_id: evt_06a
+intent: unlock
+message: First unlock
+client_id: android-a
+quorum_required: 1
+ts_ms: 1766705700000
+time_to_live_ms: 30000
+distance_to_live_blocks: 4
+expires_at_ms: 1766705730000
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 1
+  timestamp: "2026-12-25T23:35:01.000Z"
+  hashing_strategy: raw
+  data_hash: 3377bd47d05260d6ae958db60e69bde89994969d6c5b35d57c5ee866fae87d43
+  prev_meta_hash: 247f5ccc3d004f6d926f68671f76bf0101d7796fefaca5faf28850585464278c
+  meta_hash: 9aa53e006eebcf1fe6a2d48668315df63a82f721cd8b8f38b3b0ad749012695b
+---
+topic: unlock/rack-01
+type: key_turn
+event_id: evt_06a
+intent: unlock
+choice: unlock
+client_id: android-a
+proof_sha256: replayed_proof_06
+ts_ms: 1766705701000
+received_at_ms: 1766705701050
+time_to_live_ms: 30000
+distance_to_live_blocks: 4
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 2
+  timestamp: "2026-12-25T23:35:02.000Z"
+  hashing_strategy: raw
+  data_hash: 13e7670f7b367173132160f4be872f1a8dd239333c11c3412988f9c8deef80e9
+  prev_meta_hash: 9aa53e006eebcf1fe6a2d48668315df63a82f721cd8b8f38b3b0ad749012695b
+  meta_hash: 1ceaba7515231603110c6fb23f6ecf958c9580c4ab95069296d310ffb9f11744
+---
+topic: unlock/rack-01
+type: open
+event_id: evt_06b
+intent: unlock
+message: Second unlock (replay attempt)
+client_id: android-a
+quorum_required: 1
+ts_ms: 1766705705000
+time_to_live_ms: 30000
+distance_to_live_blocks: 4
+expires_at_ms: 1766705735000
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 3
+  timestamp: "2026-12-25T23:35:03.000Z"
+  hashing_strategy: raw
+  data_hash: 2ee6b23724b6bca043e3bf8cbc609d1cadb95ec2f4077175d36d80d0cd305540
+  prev_meta_hash: 1ceaba7515231603110c6fb23f6ecf958c9580c4ab95069296d310ffb9f11744
+  meta_hash: 86ad0c46cbf9adbef0f4de3dbf6373bd077869ec8c6b359cd751c4d0c707987d
+---
+topic: unlock/rack-01
+type: key_turn
+event_id: evt_06b
+intent: unlock
+choice: unlock
+client_id: android-a
+proof_sha256: replayed_proof_06
+ts_ms: 1766705706000
+received_at_ms: 1766705706050
+time_to_live_ms: 30000
+distance_to_live_blocks: 4
+---
+$yaml-chain-meta:
+  version: 1.0.0
+  block_index: 4
+  timestamp: "2026-12-25T23:35:04.000Z"
+  hashing_strategy: raw
+  data_hash: c25f8a4def8ed260204a769792e9c90510880adf54d933a3c8e3c966b510de3a
+  prev_meta_hash: 86ad0c46cbf9adbef0f4de3dbf6373bd077869ec8c6b359cd751c4d0c707987d
+  meta_hash: 34c0a07d43776fc25912b02442ad50acd4d6c2cf1a0d33f0ddbc5f01231b5c08
